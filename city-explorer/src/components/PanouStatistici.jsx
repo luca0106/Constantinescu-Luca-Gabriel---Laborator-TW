@@ -1,69 +1,73 @@
 import { useEffect, useState } from 'react'
+import { getStatistici } from '../api/statistici.js'
 
 export default function PanouStatistici() {
-  const [destinatii, setDestinatii] = useState([])
-  const [incarcare, setIncarcare] = useState(true)
-  const [eroare, setEroare] = useState(null)
   const [prag, setPrag] = useState('3')
+  const [tara, setTara] = useState('')
+  const [date, setDate] = useState(null)
+  const [eroare, setEroare] = useState(null)
 
   useEffect(() => {
+    let activ = true
+
     async function incarca() {
       try {
-        const response = await fetch('http://localhost:3001/destinatii')
-        if (!response.ok) {
-          throw new Error(`Serverul a răspuns cu ${response.status}`)
+        setEroare(null)
+        const rezultat = await getStatistici(prag, tara.trim())
+        if (activ) {
+          setDate(rezultat)
         }
-        const date = await response.json()
-        setDestinatii(date)
       } catch (err) {
-        setEroare(err.message)
-      } finally {
-        // Corecția 5: Oprirea încărcării în finally
-        setIncarcare(false)
+        if (activ) {
+          setEroare(err.message)
+          setDate(null)
+        }
       }
     }
+
     incarca()
-  }, [])
 
-  if (incarcare) {
-    return <p className="stare">Se încarcă statisticile...</p>
-  }
-
-  if (eroare) {
-    return <p className="stare eroare">Statistici indisponibile: {eroare}</p>
-  }
-
-  // Corecția 3: operatorul >= în loc de > (include și destinațiile egale cu pragul)
-  const filtrate = destinatii.filter((d) => d.zile >= Number(prag))
-
-  // Corecția 1: calcul pe filtrate, nu pe toate destinațiile
-  const totalZile = filtrate.reduce((suma, d) => suma + d.zile, 0)
-  const medie = filtrate.length === 0 ? 0 : totalZile / filtrate.length
+    return () => {
+      activ = false
+    }
+  }, [prag, tara])
 
   return (
     <section className="panou">
       <h2>Statistici</h2>
-      <label>
-        Cel puțin{' '}
-        <input
-          type="number"
-          value={prag}
-          // Corecția 4: preluarea valorii din eveniment
-          onChange={(e) => setPrag(e.target.value)}
-        />{' '}
-        zile
-      </label>
+      <div className="panou-filtre">
+        <label>
+          Cel puțin{' '}
+          <input
+            type="number"
+            min="1"
+            value={prag}
+            onChange={(e) => setPrag(e.target.value)}
+          />{' '}
+          zile
+        </label>
+        <label>
+          Țara{' '}
+          <input
+            type="text"
+            placeholder="toate"
+            value={tara}
+            onChange={(e) => setTara(e.target.value)}
+          />
+        </label>
+      </div>
 
-      {/* Corecția 2: verificare explicită === 0 */}
-      {filtrate.length === 0 && (
-        <p className="gol">Nicio destinație cu cel puțin {prag} zile.</p>
+      {eroare && <p className="stare eroare">Statistici indisponibile: {eroare}</p>}
+
+      {!eroare && date && date.destinatii === 0 && (
+        <p className="gol">Nicio destinație nu corespunde filtrului.</p>
       )}
 
-      {filtrate.length > 0 && (
+      {!eroare && date && date.destinatii > 0 && (
         <ul>
-          <li>Destinații: {filtrate.length}</li>
-          <li>Total zile: {totalZile}</li>
-          <li>Media: {medie.toFixed(1)} zile</li>
+          <li>Destinații: {date.destinatii}</li>
+          <li>Total zile: {date.zile}</li>
+          <li>Media: {date.medie} zile</li>
         </ul>
       )}
     </section>

@@ -1,13 +1,12 @@
-const API_URL = 'http://localhost:3001'
+const API_URL = 'http://localhost:3000/api'
 
-export async function getDestinatii(pagina) {
-  const url = pagina
-    ? `${API_URL}/destinatii?_page=${pagina}&_per_page=20`
-    : `${API_URL}/destinatii`
-  const response = await fetch(url)
+export async function getDestinatii() {
+  const response = await fetch(`${API_URL}/destinatii`)
+
   if (!response.ok) {
     throw new Error(`Serverul a răspuns cu ${response.status}`)
   }
+
   return response.json()
 }
 
@@ -17,9 +16,11 @@ export async function postDestinatie(destinatie) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(destinatie),
   })
+
   if (!response.ok) {
     throw new Error(`Serverul a răspuns cu ${response.status}`)
   }
+
   return response.json()
 }
 
@@ -29,8 +30,10 @@ export async function patchVizitat(id, vizitat) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ vizitat }),
   })
+
   if (!response.ok) {
     throw new Error(`Serverul a răspuns cu ${response.status}`)
   }
+
   return response.json()
 }

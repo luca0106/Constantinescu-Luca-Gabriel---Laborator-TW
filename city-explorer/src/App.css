@@ -163,6 +163,13 @@ button:disabled {
   font-size: 1.1rem;
 }
 
+.panou-filtre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
 .panou label {
   font-size: 0.9rem;
   color: #4b5563;
@@ -174,6 +181,10 @@ button:disabled {
   border: 1px solid #c3c7cf;
   border-radius: 6px;
   font: inherit;
+}
+
+.panou input[type="text"] {
+  width: 120px;
 }
 
 .panou ul {
